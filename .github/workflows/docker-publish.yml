@@ -11,6 +11,10 @@ on:
   push:
     branches: ["*"]
 
+concurrency:
+  group: publish-image-${{ github.ref_name }}
+  cancel-in-progress: false
+
 env:
   # Use docker.io for Docker Hub if empty
   REGISTRY: ghcr.io
@@ -47,17 +51,13 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+          QUAY_USER: ${{ vars.QUAY_USER }}
+          QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
           image: ${{ env.IMAGE_NAME }}
           tag: ${{ github.ref_name }}
           composefile: server.yaml
         run: |
-          dnf -y install rpm-ostree skopeo createrepo_c dnf5 selinux-policy-targeted clang++ --enablerepo=updates-testing
-          skopeo login -u $username -p $password $registry
-          mkdir -p repo cache
-          ostree init --repo=repo --mode=archive
-          rpm-ostree compose image --initialize-mode=if-not-exists \
-            --format registry --layer-repo repo --cachedir=cache \
-            --max-layers 256 \
-            --copy-retry-times 16 \
-            $composefile \
-            $registry/$image:$tag
+          dnf -y install rpm-ostree skopeo jq diffutils createrepo_c dnf5 selinux-policy-targeted clang++ --enablerepo=updates-testing
+          printf '%s\n' "$password" | skopeo login --username "$username" --password-stdin "$registry"
+          printf '%s\n' "$QUAY_PASSWORD" | skopeo login --username "$QUAY_USER" --password-stdin quay.io
+          bash scripts/publish-image.sh
