@@ -232,6 +232,7 @@ packages:
   - mdadm
   - lvm2
   - btrfs-progs
+  - bees
   - fio
   - cockpit-storaged
   - pcp
