@@ -1,3 +1,3 @@
 #!/bin/bash
 
-mkdir cvmfs
+mkdir -p cvmfs
