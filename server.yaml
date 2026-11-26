@@ -112,6 +112,10 @@ packages:
   - ipmitool
   - irqbalance
   - kernel-tools
+  - kmscon
+  - kmscon-pango
+  - kmscon-freetype
+  - kmscon-gl
   - numactl
   - nvme-cli
   - radvd
@@ -371,6 +375,7 @@ postprocess:
     systemctl enable cockpit.socket
     systemctl disable sshd
     systemctl enable sshd.socket
+    ln -sfn /usr/lib/systemd/system/kmsconvt@.service /etc/systemd/system/autovt@.service
     # subuid for containers
     echo containers:2147483647:2147483648 > /etc/subuid
     echo containers:2147483647:2147483648 > /etc/subgid
