@@ -37,8 +37,17 @@ repos:
   - pythia6
   - agent-vm
   - NetBird
+  - terra
   # - llvm-snapshot
   # - llvm-snapshot-rundep
+
+repo-packages:
+  - repo: terra
+    packages:
+      - codex
+      - zellij
+      - typst
+      - typst-zsh-completion
 
 packages:
   # devel
