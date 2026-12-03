@@ -348,6 +348,7 @@ exclude-packages:
   - PackageKit
   - dnf-utils
   - dnf-plugins-core
+  - dnf5daemon-server
   - python3-tracer
   - tracer-common
 
