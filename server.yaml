@@ -399,6 +399,9 @@ postprocess:
     add_dracutmodules+=" kernel-modules dracut-systemd systemd-initrd base ostree bootc "
     EOF
 
+    rm -rf /etc/grid-security
+    ln -s /cvmfs/grid.cern.ch/etc/grid-security /etc
+
 add-files:
   [
     ["etc/selinux/adguardhome.cil", "/etc/cils/adguardhome.cil"],
