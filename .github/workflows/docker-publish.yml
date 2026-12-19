@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Use docker.io for Docker Hub if empty
-  REGISTRY: ghcr.io
+  # Publish only to Quay.io.
+  REGISTRY: quay.io
   # github.repository as <account>/<repo>
   IMAGE_NAME: ${{ github.repository }}
 
@@ -31,8 +31,6 @@ jobs:
         - /:/host:rw
     permissions:
       contents: read
-      packages: write
-      id-token: write
 
     steps:
       - name: Checkout repository
@@ -49,8 +47,6 @@ jobs:
       - name: Build
         env:
           registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
           QUAY_USER: ${{ vars.QUAY_USER }}
           QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
           image: ${{ env.IMAGE_NAME }}
@@ -58,6 +54,5 @@ jobs:
           composefile: server.yaml
         run: |
           dnf -y install rpm-ostree skopeo jq diffutils createrepo_c dnf5 selinux-policy-targeted clang++ --enablerepo=updates-testing
-          printf '%s\n' "$password" | skopeo login --username "$username" --password-stdin "$registry"
-          printf '%s\n' "$QUAY_PASSWORD" | skopeo login --username "$QUAY_USER" --password-stdin quay.io
+          printf '%s\n' "$QUAY_PASSWORD" | skopeo login --username "$QUAY_USER" --password-stdin "$registry"
           bash scripts/publish-image.sh

@@ -9,8 +9,8 @@ uses the repository definitions in `nvidia.repo`, `ctk.repo`, and `dummy.repo`.
 
 ## Image publishing
 
-GitHub Actions publishes the same `zstd:chunked` image to
-`ghcr.io/karuboniru/karuboniru-server` and `quay.io/karuboniru/karuboniru-server`
-in parallel, using the branch name as the tag. Set the Actions variable
-`QUAY_USER` and secret `QUAY_PASSWORD` to credentials with push access to
-the Quay repository. GHCR uses the workflow's `GITHUB_TOKEN`.
+GitHub Actions publishes the `zstd:chunked` image to
+`quay.io/karuboniru/karuboniru-server`, using the branch name as the tag. The
+existing Quay image is also the reference used to detect changes and seed
+incremental builds. Set the Actions variable `QUAY_USER` and secret
+`QUAY_PASSWORD` to credentials with push access to the Quay repository.

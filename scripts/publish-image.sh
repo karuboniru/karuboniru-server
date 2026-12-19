@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The workflows provide the authenticated registry, image name, tag and treefile.
+# The workflow provides the Quay registry, image name, tag and treefile.
 remote="docker://${registry}/${image}"
 target="${remote}:${tag}"
-quay_target="docker://quay.io/${image}:${tag}"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
@@ -61,12 +60,7 @@ if [[ -e $work/changed ]]; then
         "${packing_args[@]}" "$(<"$work/commit")" "$source"
     skopeo inspect --raw "$source" >"$work/manifest"
 elif is_chunked "$work/manifest"; then
-    if skopeo inspect --raw --retry-times 4 "$quay_target" >"$work/quay-manifest" &&
-        cmp -s "$work/manifest" "$work/quay-manifest"; then
-        echo "Inputs unchanged and both registries are up to date."
-    else
-        publish "$previous" "$quay_target" "$work/manifest"
-    fi
+    echo "Inputs unchanged and Quay is up to date."
     exit 0
 else
     # Migrate an unchanged legacy image without creating another OSTree commit.
@@ -97,13 +91,4 @@ if ! is_chunked "$manifest"; then
     exit 1
 fi
 
-publish "dir:$work/chunked" "$target" "$manifest" &
-ghcr_pid=$!
-publish "dir:$work/chunked" "$quay_target" "$manifest" &
-quay_pid=$!
-
-# Keep the shared image until both uploads and their manifest checks finish.
-status=0
-wait "$ghcr_pid" || status=1
-wait "$quay_pid" || status=1
-exit "$status"
+publish "dir:$work/chunked" "$target" "$manifest"
